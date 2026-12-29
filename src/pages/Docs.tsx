@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import { Icon } from "../components/Icons";
 import { DOC_GROUPS, DOC_PAGES, type DocSlug } from "../lib/site";
 import { useReveal } from "../lib/use-reveal";
 import GettingStarted from "./docs/GettingStarted";
@@ -58,7 +57,6 @@ export default function Docs({ slug }: { slug: DocSlug }) {
             <p>内容对照 Sonner 2.0.8 整理</p>
             <a href="https://github.com/emilkowalski/sonner" target="_blank" rel="noreferrer">
               查看上游源码
-              <Icon name="arrow-up-right" size={13} />
             </a>
           </div>
         </aside>
@@ -84,7 +82,7 @@ export default function Docs({ slug }: { slug: DocSlug }) {
             {prev ? (
               <a className="doc__pager-link" href={`#/docs/${prev.slug}`}>
                 <small>上一篇</small>
-                <strong>← {prev.title}</strong>
+                <strong>{prev.title}</strong>
               </a>
             ) : (
               <span />
@@ -92,7 +90,7 @@ export default function Docs({ slug }: { slug: DocSlug }) {
             {next ? (
               <a className="doc__pager-link doc__pager-link--next" href={`#/docs/${next.slug}`}>
                 <small>下一篇</small>
-                <strong>{next.title} →</strong>
+                <strong>{next.title}</strong>
               </a>
             ) : (
               <span />

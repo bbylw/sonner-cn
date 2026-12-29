@@ -55,7 +55,7 @@ src/
 
 ## 部署
 
-线上地址：<https://w404.nyc.mn/sonner-cn/>（GitHub Pages 项目站点，`bbylw.github.io/sonner-cn/` 会重定向到这里）
+线上地址：<https://sonner.ndjp.net/>（GitHub Pages 自定义域名，`public/CNAME` 中声明）
 
 仓库内置 GitHub Actions 工作流 `.github/workflows/deploy.yml`：推送到 `main` 后自动执行 `pnpm check`、`pnpm build` 并发布到 GitHub Pages，仓库的 Pages Source 已设为 **GitHub Actions**，无需手动构建。
 

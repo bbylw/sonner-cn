@@ -128,7 +128,7 @@ export function Header({ route, theme, onToggleTheme, onSection }: HeaderProps) 
               rel="noreferrer"
               onClick={() => setMenuOpen(false)}
             >
-              GitHub 仓库 ↗
+              GitHub 仓库
             </a>
           </div>
         </div>

@@ -1,5 +1,4 @@
 import { DOC_GROUPS, DOC_PAGES } from "../lib/site";
-import { Icon } from "./Icons";
 
 export function Footer() {
   return (
@@ -52,17 +51,17 @@ export function Footer() {
           <ul>
             <li>
               <a href="https://sonner.emilkowal.ski/" target="_blank" rel="noreferrer">
-                Sonner 官网 <Icon name="arrow-up-right" size={12} />
+                Sonner 官网
               </a>
             </li>
             <li>
               <a href="https://github.com/emilkowalski/sonner" target="_blank" rel="noreferrer">
-                GitHub 仓库 <Icon name="arrow-up-right" size={12} />
+                GitHub 仓库
               </a>
             </li>
             <li>
               <a href="https://www.npmjs.com/package/sonner" target="_blank" rel="noreferrer">
-                npm 包 <Icon name="arrow-up-right" size={12} />
+                npm 包
               </a>
             </li>
             <li>
@@ -71,7 +70,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
               >
-                作者的设计笔记 <Icon name="arrow-up-right" size={12} />
+                作者的设计笔记
               </a>
             </li>
           </ul>

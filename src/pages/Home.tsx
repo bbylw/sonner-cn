@@ -82,7 +82,6 @@ function Hero({ onSection }: HomeProps) {
           <div className="hero__cta">
             <a className="btn btn--primary" href="#/docs/getting-started">
               快速开始
-              <Icon name="arrow-right" size={17} />
             </a>
             <button
               type="button"
@@ -811,10 +810,7 @@ function DocsTeaser() {
               <span className="doc-card__group">{page.group}</span>
               <h3>{page.label}</h3>
               <p>{page.blurb}</p>
-              <span className="doc-card__more">
-                阅读文档
-                <Icon name="arrow-right" size={15} />
-              </span>
+              <span className="doc-card__more">阅读文档</span>
             </a>
           ))}
         </div>
@@ -839,7 +835,6 @@ function Closing() {
         <div className="closing__actions">
           <a className="btn btn--primary btn--lg" href="#/docs/getting-started">
             阅读快速开始
-            <Icon name="arrow-right" size={18} />
           </a>
           <a
             className="btn btn--ghost btn--lg"
