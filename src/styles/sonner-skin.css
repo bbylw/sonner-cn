@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Sonner 中文网 · 给默认 Toast 加一层品牌皮肤（仅调整圆角、字体与阴影）
+   ========================================================================== */
+
+[data-sonner-toaster] {
+  --border-radius: 14px;
+  font-family: var(--font-sans);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  box-shadow:
+    0 18px 40px -18px rgba(23, 19, 15, 0.35),
+    0 2px 6px rgba(23, 19, 15, 0.06);
+}
+
+:root[data-theme="dark"] [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  box-shadow:
+    0 22px 50px -18px rgba(0, 0, 0, 0.75),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-title] {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  border-radius: 8px;
+}
+
+/* 调参台里的自定义 JSX Toast（toast.custom，不套默认样式） */
+.demo-custom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(356px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 179, 64, 0.35);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #1c1712, #2a1f16);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+  color: #f6efe3;
+  font-family: var(--font-sans);
+}
+
+.demo-custom__spark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 107, 61, 0.2);
+  color: #ffb340;
+  font-size: 16px;
+}
+
+.demo-custom__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.demo-custom__text strong {
+  font-size: 13.5px;
+}
+
+.demo-custom__text small {
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.72;
+}
+
+.demo-custom__btn {
+  flex: none;
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: #f6efe3;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.demo-custom__btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
