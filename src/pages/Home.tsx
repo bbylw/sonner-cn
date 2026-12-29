@@ -76,7 +76,7 @@ function Hero({ onSection }: HomeProps) {
           </h1>
           <p className="hero__lede">
             Sonner 是一个有主见的 React Toast 组件：默认就好看，堆叠、手势、Promise
-            状态与无障碍都替你想到。这里有完整的中文文档和一座实时调参台，几分钟就能把它放进你的产品。
+            状态与无障碍都替你想到。这里有完整的文档和一座实时调参台，几分钟就能把它放进你的产品。
           </p>
 
           <div className="hero__cta">
@@ -792,7 +792,7 @@ function DocsTeaser() {
     <section className="section section--docs-teaser" id="docs">
       <div className="wrap">
         <div className="section-head" data-reveal>
-          <p className="eyebrow">04 / 中文文档</p>
+          <p className="eyebrow">04 / 文档</p>
           <h2 className="section-title">
             从第一条通知，
             <br />
@@ -875,7 +875,7 @@ export default function Home({ onSection }: HomeProps) {
     }
     if (seen) return;
     const timer = window.setTimeout(() => {
-      toast("欢迎来到 Sonner 中文网", {
+      toast("欢迎来到 Sonner", {
         description: "这是一条真实的 Toast，点点看，或者去调参台改改它。",
         icon: <Icon name="spark" size={17} />,
       });

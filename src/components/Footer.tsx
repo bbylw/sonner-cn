@@ -17,14 +17,13 @@ export function Footer() {
               </svg>
             </span>
             <span className="brand__name">Sonner</span>
-            <span className="brand__tag">中文</span>
           </a>
           <p>
-            有主见的 React Toast 组件。本站是面向中文开发者的非官方文档与示例站，内容译写自{" "}
+            有主见的 React Toast 组件。本站是非官方文档与示例站，内容对照{" "}
             <a href="https://github.com/emilkowalski/sonner" target="_blank" rel="noreferrer">
               emilkowalski/sonner
             </a>{" "}
-            官方文档，组件本身遵循 MIT 许可。
+            的源码与官方文档整理，组件本身遵循 MIT 许可。
           </p>
           <p className="site-footer__built">
             用 <strong>Vite+ 1.12</strong> 与 <strong>pnpm</strong> 构建 · React 19 · TypeScript
@@ -80,7 +79,7 @@ export function Footer() {
       </div>
 
       <div className="wrap site-footer__bottom">
-        <span>© 2026 Sonner 中文网</span>
+        <span>© 2026 Sonner</span>
         <span className="site-footer__sig">轻轻一弹，消息抵达。</span>
       </div>
     </footer>

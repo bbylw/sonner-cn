@@ -1,14 +1,14 @@
-# Sonner 中文网
+# Sonner 文档站
 
-面向中文开发者的 [Sonner](https://github.com/emilkowalski/sonner) 文档与示例站。Sonner 是一个有主见的 React Toast 组件：默认就好看，支持堆叠、滑动关闭、Promise 状态、键盘操作与完全 headless 定制。
+[Sonner](https://github.com/emilkowalski/sonner) 的文档与示例站。Sonner 是一个有主见的 React Toast 组件：默认就好看，支持堆叠、滑动关闭、Promise 状态、键盘操作与完全 headless 定制。
 
-本站是**非官方中文社区站点**，内容对照 Sonner **2.0.8** 的源码与官方文档译写整理，组件本身遵循 MIT 许可。
+本站是**非官方文档与示例站**，内容对照 Sonner **2.0.8** 的源码与官方文档整理，组件本身遵循 MIT 许可。
 
 ## 特色
 
 - **会呼吸的首页**：实时调用真实的 `sonner` Toast，按钮点下去就是线上效果
 - **实时调参台**：位置、主题、语义色、停留时间、间距、偏移量……每改一项，页面里的 Toaster 立刻跟着变，并实时生成对应的 `<Toaster />` JSX
-- **完整中文文档**：快速开始、`toast()`、`<Toaster />`、样式与主题、其他用法五篇，含属性表、代码示例与无障碍说明
+- **完整文档**：快速开始、`toast()`、`<Toaster />`、样式与主题、其他用法五篇，含属性表、代码示例与无障碍说明
 - **深浅色主题**：站点与 Toast 主题联动，偏好保存在本地
 - **响应式**：桌面、平板与手机都有单独的排版
 

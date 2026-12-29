@@ -34,7 +34,7 @@ export function Header({ route, theme, onToggleTheme, onSection }: HeaderProps) 
   return (
     <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
       <div className="wrap site-header__inner">
-        <a className="brand" href="#/" aria-label="Sonner 中文网首页">
+        <a className="brand" href="#/" aria-label="Sonner 首页">
           <span className="brand__mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" width="30" height="30">
               <rect width="64" height="64" rx="16" fill="#17130f" />
@@ -45,7 +45,6 @@ export function Header({ route, theme, onToggleTheme, onSection }: HeaderProps) 
             </svg>
           </span>
           <span className="brand__name">Sonner</span>
-          <span className="brand__tag">中文</span>
         </a>
 
         <nav className="site-nav" aria-label="主导航">

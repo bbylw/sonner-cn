@@ -128,7 +128,7 @@ export default function OtherDoc() {
         </li>
         <li>
           通知列表默认标签为「Notifications + 快捷键」，可以用 <code>containerAriaLabel</code> 或{" "}
-          <code>customAriaLabel</code> 改成中文；关闭按钮的读屏文案用{" "}
+          <code>customAriaLabel</code> 改成你需要的语言；关闭按钮的读屏文案用{" "}
           <code>closeButtonAriaLabel</code> 设置，默认是 <code>Close toast</code>。
         </li>
         <li>
