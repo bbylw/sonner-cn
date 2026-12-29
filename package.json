@@ -8,6 +8,7 @@
     "build": "tsc -b && vp build",
     "lint": "vp lint",
     "check": "vp check",
+    "test": "vp test run",
     "preview": "vp preview",
     "prepare": "vp config"
   },

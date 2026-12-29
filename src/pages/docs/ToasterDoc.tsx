@@ -1,5 +1,14 @@
+import { toast } from "sonner";
 import { CodeBlock } from "../../components/CodeBlock";
-import { Callout, Kbd, PropTable, type PropRow } from "../../components/DocBits";
+import {
+  Callout,
+  DocHeading,
+  Kbd,
+  LiveDemo,
+  PropTable,
+  type PropRow,
+} from "../../components/DocBits";
+import { useToasterConfig } from "../../lib/toaster-config";
 
 const BASIC_CODE = `import { Toaster } from "sonner";
 
@@ -77,7 +86,7 @@ const TOASTER_PROPS: PropRow[] = [
   },
   {
     name: "position",
-    type: "string",
+    type: "Position",
     defaultValue: '"bottom-right"',
     desc: "停靠位置：top-left、top-center、top-right、bottom-left、bottom-center、bottom-right。",
   },
@@ -114,7 +123,7 @@ const TOASTER_PROPS: PropRow[] = [
   {
     name: "offset",
     type: "string | number | { top?, right?, bottom?, left? }",
-    defaultValue: "32px",
+    defaultValue: "24px",
     desc: "桌面端通知距离视口边缘的偏移量，可传数字（px）、CSS 长度或分方向的坐标对象。",
   },
   {
@@ -132,8 +141,8 @@ const TOASTER_PROPS: PropRow[] = [
   {
     name: "dir",
     type: '"rtl" | "ltr" | "auto"',
-    defaultValue: "ltr",
-    desc: "文本方向。auto 会读取文档的实际方向，RTL 下图标与按钮位置会自动镜像。",
+    defaultValue: "跟随文档方向",
+    desc: "读取 documentElement 的 dir 属性或计算样式（SSR 下回退为 ltr）；RTL 下图标与按钮位置会自动镜像。",
   },
   {
     name: "hotkey",
@@ -163,7 +172,7 @@ const TOASTER_PROPS: PropRow[] = [
     name: "toastOptions",
     type: "ToastOptions",
     defaultValue: "—",
-    desc: "应用到所有通知的默认选项：className、classNames、style、unstyled、closeButton、duration 等。",
+    desc: "应用到所有通知的默认选项：className、classNames、style、unstyled、closeButton、closeButtonAriaLabel、duration、toasterId 等。",
   },
   {
     name: "icons",
@@ -198,6 +207,8 @@ const TOASTER_PROPS: PropRow[] = [
 ];
 
 export default function ToasterDoc() {
+  const { config, update, reset } = useToasterConfig();
+
   return (
     <>
       <p>
@@ -206,24 +217,110 @@ export default function ToasterDoc() {
         <code>toast()</code> 的选项覆盖同名配置。
       </p>
 
-      <h2 id="basic">基础用法</h2>
+      <DocHeading id="basic" slug="toaster">
+        基础用法
+      </DocHeading>
       <CodeBlock code={BASIC_CODE} lang="tsx" filename="App.tsx" />
+      <LiveDemo
+        title="实时切换本站 Toaster"
+        status={
+          <>
+            当前：<code>{config.position}</code>
+          </>
+        }
+        actions={[
+          {
+            label: `richColors: ${config.richColors ? "开" : "关"}`,
+            active: config.richColors,
+            onClick: () => {
+              const next = !config.richColors;
+              update({ richColors: next });
+              toast.success(next ? "已开启语义色" : "已关闭语义色");
+            },
+          },
+          {
+            label: `closeButton: ${config.closeButton ? "开" : "关"}`,
+            active: config.closeButton,
+            onClick: () => {
+              const next = !config.closeButton;
+              update({ closeButton: next });
+              toast.info(next ? "已显示关闭按钮" : "已隐藏关闭按钮");
+            },
+          },
+          {
+            label: "恢复默认",
+            tone: "ghost",
+            onClick: () => {
+              reset();
+              toast("已恢复 Toaster 默认参数");
+            },
+          },
+        ]}
+      />
 
-      <h2 id="expand">展开与可见数量</h2>
+      <DocHeading id="expand" slug="toaster">
+        展开与可见数量
+      </DocHeading>
       <p>
         默认情况下，多条通知会堆叠成一副牌，鼠标悬停或键盘聚焦时展开。把 <code>expand</code> 设为{" "}
         <code>true</code> 可以默认展开，再用 <code>visibleToasts</code> 控制最多同时显示几条。
       </p>
       <CodeBlock code={EXPAND_CODE} lang="tsx" filename="toaster-expand.tsx" />
+      <LiveDemo
+        actions={[
+          {
+            label: `expand: ${config.expand ? "开" : "关"}`,
+            active: config.expand,
+            onClick: () => {
+              const next = !config.expand;
+              update({ expand: next });
+              toast.info(next ? "已默认展开" : "已恢复堆叠模式");
+            },
+          },
+          {
+            label: "连发 3 条看看",
+            tone: "primary",
+            onClick: () => {
+              toast.info("通知 1：已连接");
+              window.setTimeout(() => toast.warning("通知 2：发现改动"), 100);
+              window.setTimeout(() => toast.success("通知 3：同步完成"), 200);
+            },
+          },
+        ]}
+      />
 
-      <h2 id="position">停靠位置</h2>
+      <DocHeading id="position" slug="toaster">
+        停靠位置
+      </DocHeading>
       <p>
         共有六个位置可选：<code>top-left</code>、<code>top-center</code>、<code>top-right</code>、
         <code>bottom-left</code>、<code>bottom-center</code>、<code>bottom-right</code>。
       </p>
       <CodeBlock code={POSITION_CODE} lang="tsx" filename="toaster-position.tsx" />
+      <LiveDemo
+        title="切换停靠位置"
+        actions={(
+          [
+            "top-left",
+            "top-center",
+            "top-right",
+            "bottom-left",
+            "bottom-center",
+            "bottom-right",
+          ] as const
+        ).map((pos) => ({
+          label: pos,
+          active: config.position === pos,
+          onClick: () => {
+            update({ position: pos });
+            toast(`已切换到 ${pos}`);
+          },
+        }))}
+      />
 
-      <h2 id="multiple">多个 Toaster</h2>
+      <DocHeading id="multiple" slug="toaster">
+        多个 Toaster
+      </DocHeading>
       <p>
         如果页面需要清晰分区（例如全局通知与画布内提示分开），可以渲染多个 Toaster，用{" "}
         <code>id</code> 命名，再在调用 <code>toast()</code> 时通过 <code>toasterId</code>{" "}
@@ -235,15 +332,19 @@ export default function ToasterDoc() {
         <code>id</code> 的 Toaster 只接收投递给它的通知。
       </Callout>
 
-      <h2 id="offset">自定义偏移量</h2>
+      <DocHeading id="offset" slug="toaster">
+        自定义偏移量
+      </DocHeading>
       <p>
-        桌面端默认距离视口边缘 <code>32px</code>，小屏（宽度小于 600px）默认 <code>16px</code>
+        桌面端默认距离视口边缘 <code>24px</code>，小屏（宽度小于 600px）默认 <code>16px</code>
         。可以通过 <code>offset</code> 与 <code>mobileOffset</code> 调整，支持数字、CSS
         长度或分方向对象。
       </p>
       <CodeBlock code={OFFSET_CODE} lang="tsx" filename="toaster-offset.tsx" />
 
-      <h2 id="theme">动态主题</h2>
+      <DocHeading id="theme" slug="toaster">
+        动态主题
+      </DocHeading>
       <p>
         传入 <code>theme</code> 就能让通知跟随应用的明暗主题。配合 next-themes
         这类主题库时，把解析后的主题传进来即可：
@@ -253,7 +354,9 @@ export default function ToasterDoc() {
         如果希望 Toaster 自己监听系统主题，传 <code>theme="system"</code> 即可。
       </p>
 
-      <h2 id="hotkey">快捷键与无障碍</h2>
+      <DocHeading id="hotkey" slug="toaster">
+        快捷键与无障碍
+      </DocHeading>
       <p>
         默认按下 <Kbd>⌥</Kbd> / <Kbd>Alt</Kbd> + <Kbd>T</Kbd> 会展开通知列表并把焦点移入，按{" "}
         <Kbd>Esc</Kbd> 收起并把焦点归还给之前的元素。通知区域本身带有{" "}
@@ -261,7 +364,9 @@ export default function ToasterDoc() {
       </p>
       <CodeBlock code={HOTKEY_CODE} lang="tsx" filename="toaster-hotkey.tsx" />
 
-      <h2 id="api">属性参考</h2>
+      <DocHeading id="api" slug="toaster">
+        属性参考
+      </DocHeading>
       <PropTable rows={TOASTER_PROPS} />
     </>
   );

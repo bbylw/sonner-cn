@@ -1,5 +1,6 @@
-import type { ComponentType } from "react";
-import { DOC_GROUPS, DOC_PAGES, type DocSlug } from "../lib/site";
+import { useEffect, useState, type ComponentType } from "react";
+import { Icon } from "../components/Icons";
+import { DOC_GROUPS, DOC_PAGES, DOC_SECTIONS, SONNER_VERSION, type DocSlug } from "../lib/site";
 import { useReveal } from "../lib/use-reveal";
 import GettingStarted from "./docs/GettingStarted";
 import OtherDoc from "./docs/OtherDoc";
@@ -15,14 +16,51 @@ const PAGE_COMPONENTS: Record<DocSlug, ComponentType> = {
   other: OtherDoc,
 };
 
-export default function Docs({ slug }: { slug: DocSlug }) {
+export default function Docs({ slug, anchor }: { slug: DocSlug; anchor?: string }) {
   useReveal([slug]);
 
   const index = DOC_PAGES.findIndex((page) => page.slug === slug);
   const meta = DOC_PAGES[index] ?? DOC_PAGES[0];
   const Page = PAGE_COMPONENTS[meta.slug];
+  const sections = DOC_SECTIONS[meta.slug];
   const prev = index > 0 ? DOC_PAGES[index - 1] : undefined;
   const next = index < DOC_PAGES.length - 1 ? DOC_PAGES[index + 1] : undefined;
+  const routeKey = `${slug}:${anchor ?? ""}`;
+  const [scrollActive, setScrollActive] = useState<{ key: string; id: string } | null>(null);
+  const [showTop, setShowTop] = useState(false);
+  const activeId =
+    scrollActive?.key === routeKey ? scrollActive.id : (anchor ?? sections[0]?.id ?? "");
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowTop(window.scrollY > 560);
+      const marker = window.scrollY + 132;
+      let current = sections[0]?.id ?? "";
+      for (const section of sections) {
+        const el = document.getElementById(section.id);
+        if (el && el.offsetTop <= marker) {
+          current = section.id;
+        }
+      }
+      setScrollActive({ key: routeKey, id: current });
+    };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [sections, routeKey]);
+
+  const handleTocClick = (event: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    event.preventDefault();
+    const targetHash = `#/docs/${meta.slug}#${sectionId}`;
+    window.history.replaceState(null, "", targetHash);
+    setScrollActive({ key: routeKey, id: sectionId });
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="docs">
@@ -54,7 +92,7 @@ export default function Docs({ slug }: { slug: DocSlug }) {
             ))}
           </nav>
           <div className="docs__sidebar-foot">
-            <p>内容对照 Sonner 2.0.8 整理</p>
+            <p>内容对照 Sonner {SONNER_VERSION} 整理</p>
             <a href="https://github.com/emilkowalski/sonner" target="_blank" rel="noreferrer">
               查看上游源码
             </a>
@@ -97,6 +135,36 @@ export default function Docs({ slug }: { slug: DocSlug }) {
             )}
           </nav>
         </article>
+
+        <aside className="docs__toc" aria-label="本页目录">
+          <p className="docs__toc-label">本页目录</p>
+          <ul>
+            {sections.map((section) => {
+              const active = section.id === activeId;
+              return (
+                <li key={section.id}>
+                  <a
+                    href={`#/docs/${meta.slug}#${section.id}`}
+                    className={active ? "is-active" : undefined}
+                    onClick={(event) => handleTocClick(event, section.id)}
+                  >
+                    {section.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          {showTop ? (
+            <button
+              type="button"
+              className="docs__top-btn"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            >
+              <Icon name="arrow-up" size={14} />
+              回到顶部
+            </button>
+          ) : null}
+        </aside>
       </div>
     </div>
   );

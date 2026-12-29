@@ -5,30 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="theme-color" content="#f4efe6" />
+    <link rel="canonical" href="https://sonner.ndjp.net/" />
     <meta
       name="description"
       content="Sonner：有主见的 React Toast 组件。完整文档、在线调参台与实时示例，几行代码就能拥有会呼吸的通知。"
     />
+    <meta property="og:site_name" content="Sonner" />
+    <meta property="og:url" content="https://sonner.ndjp.net/" />
     <meta property="og:title" content="Sonner · 轻轻一弹，消息抵达" />
     <meta
       property="og:description"
       content="默认就好看、支持 Promise 状态、滑动关闭与完全无样式化。Sonner 文档与在线调参台。"
     />
     <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Sonner · 轻轻一弹，消息抵达" />
+    <meta
+      name="twitter:description"
+      content="默认就好看、支持 Promise 状态、滑动关闭与完全无样式化。Sonner 文档与在线调参台。"
+    />
     <title>Sonner · 会呼吸的 React Toast 组件</title>
     <script>
       (function () {
+        var theme = "light";
         try {
           var saved = localStorage.getItem("sonner-cn-theme");
-          var theme =
+          theme =
             saved === "dark" || saved === "light"
               ? saved
               : window.matchMedia("(prefers-color-scheme: dark)").matches
                 ? "dark"
                 : "light";
-          document.documentElement.dataset.theme = theme;
         } catch (e) {
-          document.documentElement.dataset.theme = "light";
+          theme = "light";
+        }
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute("content", theme === "dark" ? "#100e0c" : "#f4efe6");
         }
       })();
     </script>

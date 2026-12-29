@@ -28,7 +28,7 @@
   border-radius: 8px;
 }
 
-/* 调参台里的自定义 JSX Toast（toast.custom，不套默认样式） */
+/* 调参台与文档里的自定义 JSX Toast（toast.custom，不套默认样式） */
 .demo-custom {
   display: flex;
   align-items: center;
@@ -69,14 +69,14 @@
 .demo-custom__text small {
   font-size: 12px;
   line-height: 1.5;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .demo-custom__btn {
   flex: none;
   margin-left: auto;
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 999px;
   background: transparent;
   color: #f6efe3;
@@ -86,5 +86,37 @@
 }
 
 .demo-custom__btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.demo-custom__btn:focus-visible {
+  outline: 2px solid #ffb340;
+  outline-offset: 2px;
+}
+
+/* 样式文档中的 unstyled 示例 */
+.demo-unstyled {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: min(356px, calc(100vw - 32px));
+  padding: 14px 16px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-sans);
+}
+
+.demo-unstyled__title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.demo-unstyled__desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
 }

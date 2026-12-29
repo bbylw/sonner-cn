@@ -29,7 +29,10 @@ export type IconName =
   | "check-circle"
   | "x-circle"
   | "book"
-  | "play";
+  | "play"
+  | "search"
+  | "link"
+  | "arrow-up";
 
 const PATHS: Record<IconName, ReactNode> = {
   "arrow-right": <path d="M5 12h14M13 6l6 6-6 6" />,
@@ -114,6 +117,16 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   book: <path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1zM12 6v13" />,
   play: <path d="M8 5l11 7-11 7z" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-4-4" />
+    </>
+  ),
+  link: (
+    <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07" />
+  ),
+  "arrow-up": <path d="M12 19V5M6 11l6-6 6 6" />,
 };
 
 interface IconProps {

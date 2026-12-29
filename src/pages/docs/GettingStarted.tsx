@@ -1,6 +1,8 @@
+import { toast } from "sonner";
 import { CodeBlock } from "../../components/CodeBlock";
-import { Callout } from "../../components/DocBits";
+import { Callout, DocHeading, LiveDemo } from "../../components/DocBits";
 import { Icon } from "../../components/Icons";
+import { InstallBar } from "../../components/InstallBar";
 
 const LAYOUT_CODE = `import { Toaster } from "sonner";
 
@@ -29,8 +31,6 @@ export function PublishButton() {
   );
 }`;
 
-const INSTALL_CODE = `pnpm add sonner`;
-
 const AI_CODE = `npx skills@latest add emilkowalski/skills --skill ask-sonner`;
 
 export default function GettingStarted() {
@@ -42,15 +42,16 @@ export default function GettingStarted() {
         ，然后在任何地方调用 <code>toast()</code>。
       </p>
 
-      <h2 id="install">安装</h2>
-      <p>在项目根目录执行：</p>
-      <CodeBlock code={INSTALL_CODE} lang="bash" filename="终端" />
-      <p>
-        使用 npm、Yarn 或 Bun 也可以：<code>npm install sonner</code>、<code>yarn add sonner</code>
-        、<code>bun add sonner</code>。组件要求 React 18 或更高版本，已兼容 React 19。
-      </p>
+      <DocHeading id="install" slug="getting-started">
+        安装
+      </DocHeading>
+      <p>在项目根目录选择你习惯的包管理器执行：</p>
+      <InstallBar variant="block" />
+      <p>组件要求 React 18 或更高版本，已兼容 React 19。安装包内自带样式，默认无需额外引入 CSS。</p>
 
-      <h2 id="toaster">添加 Toaster</h2>
+      <DocHeading id="toaster" slug="getting-started">
+        添加 Toaster
+      </DocHeading>
       <p>
         把 <code>&lt;Toaster /&gt;</code>{" "}
         放进应用里的任意位置——它负责渲染所有通知。放在根布局里最省心，即使是在 Next.js 的 Server
@@ -63,25 +64,43 @@ export default function GettingStarted() {
         <a href="#/docs/toaster">Toaster 文档</a>。
       </Callout>
 
-      <h2 id="first-toast">渲染第一条 Toast</h2>
+      <DocHeading id="first-toast" slug="getting-started">
+        渲染第一条 Toast
+      </DocHeading>
       <p>
         从 <code>sonner</code> 导入 <code>toast</code>
         ，在事件处理、请求回调、甚至组件外直接调用即可。
       </p>
       <CodeBlock code={FIRST_TOAST_CODE} lang="tsx" filename="PublishButton.tsx" />
+      <LiveDemo
+        actions={[
+          {
+            label: "弹出第一条 Toast",
+            tone: "primary",
+            onClick: () =>
+              toast("第一条 Toast 来啦", {
+                description: "你刚刚在文档页里触发了真实的 Sonner 通知。",
+              }),
+          },
+        ]}
+      />
       <p>
         第一个参数会成为标题；第二个参数是可选项，用来补充描述、图标、操作按钮、停留时间等。想看看所有可用的方法，继续读{" "}
         <a href="#/docs/toast">toast()</a> 与 <a href="#/docs/toaster">Toaster</a>。
       </p>
 
-      <h2 id="ai">配合 AI 编程助手</h2>
+      <DocHeading id="ai" slug="getting-started">
+        配合 AI 编程助手
+      </DocHeading>
       <p>
         如果你平时用 AI 编程助手写代码，可以安装官方的 <code>/ask-sonner</code> skill，它了解 Sonner
         的安装、样式与常见问题的解法。
       </p>
       <CodeBlock code={AI_CODE} lang="bash" filename="终端" />
 
-      <h2 id="next">下一步</h2>
+      <DocHeading id="next" slug="getting-started">
+        下一步
+      </DocHeading>
       <div className="doc-next-grid">
         <a href="#/docs/toast" className="doc-next-card">
           <span className="doc-next-card__icon">

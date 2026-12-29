@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast, useSonner } from "sonner";
 import { CodeBlock } from "../components/CodeBlock";
 import { CopyButton } from "../components/CopyButton";
 import { Icon, type IconName } from "../components/Icons";
+import { InstallBar } from "../components/InstallBar";
 import { SHOWCASE_SNIPPETS } from "../data/snippets";
-import { DOC_PAGES, POSITIONS, type Position } from "../lib/site";
-import { useToasterConfig } from "../lib/toaster-config";
+import { tokenize } from "../lib/highlight";
+import { DOC_PAGES, POSITIONS, SONNER_GZIP_SIZE, SONNER_VERSION, type Position } from "../lib/site";
+import { formatToasterJsx, isDefaultToasterConfig, useToasterConfig } from "../lib/toaster-config";
 import { useReveal } from "../lib/use-reveal";
 
 interface HomeProps {
@@ -25,16 +27,43 @@ const TICKER_ITEMS = [
   "零运行时依赖",
 ];
 
+type StageStatus = "draft" | "publishing" | "published" | "saved" | "deleted";
+
+const STAGE_STATUS_META: Record<StageStatus, { kicker: string; badge: string; chip: string }> = {
+  draft: { kicker: "发布中心 · 草稿", badge: "实时", chip: "3 分钟前" },
+  publishing: { kicker: "发布中心 · 发布中", badge: "同步中", chip: "正在提交…" },
+  published: { kicker: "发布中心 · 已上线", badge: "已发布", chip: "刚刚发布" },
+  saved: { kicker: "发布中心 · 草稿", badge: "已保存", chip: "刚刚保存" },
+  deleted: { kicker: "发布中心 · 回收站", badge: "已删除", chip: "30 天内可恢复" },
+};
+
 function Hero({ onSection }: HomeProps) {
+  const [stageStatus, setStageStatus] = useState<StageStatus>("draft");
+  const statusTimer = useRef<number | null>(null);
+  const statusMeta = STAGE_STATUS_META[stageStatus];
+
+  useEffect(
+    () => () => {
+      if (statusTimer.current) window.clearTimeout(statusTimer.current);
+    },
+    [],
+  );
+
   const saveDraft = () => {
+    setStageStatus("saved");
     toast.success("草稿已保存", {
       description: "改动写进了当前分支，随时可以继续。",
     });
   };
 
   const publishPost = () => {
+    if (stageStatus === "publishing") return;
+    setStageStatus("publishing");
     const task = new Promise<{ files: number }>((resolve) => {
-      window.setTimeout(() => resolve({ files: 3 }), 2000);
+      statusTimer.current = window.setTimeout(() => {
+        setStageStatus("published");
+        resolve({ files: 3 });
+      }, 2000);
     });
     toast.promise(task, {
       loading: "正在发布文章…",
@@ -44,11 +73,13 @@ function Hero({ onSection }: HomeProps) {
   };
 
   const deleteDraft = () => {
+    setStageStatus("deleted");
     toast.error("草稿已删除", {
       description: "别担心，30 天内还能从回收站找回。",
       action: {
         label: "撤销",
         onClick: () => {
+          setStageStatus("draft");
           toast.success("已恢复草稿");
         },
       },
@@ -67,7 +98,7 @@ function Hero({ onSection }: HomeProps) {
         <div className="hero__copy">
           <p className="hero__badge">
             <span className="pulse-dot" aria-hidden="true" />
-            Sonner 2.0.8 已发布 · 支持 React 19
+            Sonner {SONNER_VERSION} 已发布 · 支持 React 19
           </p>
           <h1 className="hero__title">
             轻轻一弹，
@@ -93,18 +124,12 @@ function Hero({ onSection }: HomeProps) {
             </button>
           </div>
 
-          <div className="install-pill">
-            <span className="install-pill__prompt" aria-hidden="true">
-              $
-            </span>
-            <code>pnpm add sonner</code>
-            <CopyButton text="pnpm add sonner" />
-          </div>
+          <InstallBar variant="pill" />
 
           <dl className="hero__stats">
             <div>
               <dt>最新版本</dt>
-              <dd>2.0.8</dd>
+              <dd>{SONNER_VERSION}</dd>
             </div>
             <div>
               <dt>运行时依赖</dt>
@@ -112,7 +137,7 @@ function Hero({ onSection }: HomeProps) {
             </div>
             <div>
               <dt>体积（gzip）</dt>
-              <dd>≈ 14 KB</dd>
+              <dd>{SONNER_GZIP_SIZE}</dd>
             </div>
             <div>
               <dt>开源许可</dt>
@@ -121,8 +146,8 @@ function Hero({ onSection }: HomeProps) {
           </dl>
         </div>
 
-        <div className="hero__stage" data-reveal>
-          <div className="stage-card">
+        <div className="hero__stage">
+          <div className={`stage-card stage-card--${stageStatus}`}>
             <div className="stage-card__bar">
               <span className="stage-card__dots" aria-hidden="true">
                 <i />
@@ -130,13 +155,13 @@ function Hero({ onSection }: HomeProps) {
                 <i />
               </span>
               <span className="stage-card__file">content/posts/letters.md</span>
-              <span className="stage-card__live">
+              <span className={`stage-card__live stage-card__live--${stageStatus}`}>
                 <i aria-hidden="true" />
-                实时
+                {statusMeta.badge}
               </span>
             </div>
             <div className="stage-card__body">
-              <p className="stage-card__kicker">发布中心 · 草稿</p>
+              <p className="stage-card__kicker">{statusMeta.kicker}</p>
               <h3 className="stage-card__title">在代码里，写一封长信</h3>
               <div className="stage-card__lines" aria-hidden="true">
                 <span style={{ width: "94%" }} />
@@ -146,12 +171,21 @@ function Hero({ onSection }: HomeProps) {
               <div className="stage-card__meta">
                 <span className="chip">Markdown</span>
                 <span className="chip">林一</span>
-                <span className="chip chip--muted">3 分钟前</span>
+                <span className={`chip chip--muted chip--${stageStatus}`}>{statusMeta.chip}</span>
               </div>
               <div className="stage-card__actions">
-                <button type="button" className="mini-btn mini-btn--primary" onClick={publishPost}>
-                  <Icon name="zap" size={14} />
-                  发布文章
+                <button
+                  type="button"
+                  className="mini-btn mini-btn--primary"
+                  onClick={publishPost}
+                  disabled={stageStatus === "publishing"}
+                >
+                  <Icon
+                    name={stageStatus === "publishing" ? "loader" : "zap"}
+                    size={14}
+                    className={stageStatus === "publishing" ? "spin" : undefined}
+                  />
+                  {stageStatus === "publishing" ? "发布中…" : "发布文章"}
                 </button>
                 <button type="button" className="mini-btn" onClick={saveDraft}>
                   保存草稿
@@ -275,9 +309,8 @@ function FeatureVisual({ id }: { id: string }) {
   if (id === "stack") {
     return (
       <div className="fv fv--stack" aria-hidden="true">
-        <span className="fv-stack__card" />
-        <span className="fv-stack__card" />
-        <span className="fv-stack__card" />
+        <span className="fv-stack__card fv-stack__card--back" />
+        <span className="fv-stack__card fv-stack__card--mid" />
         <span className="fv-stack__card fv-stack__card--front">
           <Icon name="layers" size={15} />
           悬停展开全部
@@ -418,6 +451,7 @@ function Slider({
   display: string;
   onChange: (value: number) => void;
 }) {
+  const percent = ((value - min) / (max - min)) * 100;
   return (
     <label className="slider">
       <span className="slider__head">
@@ -430,6 +464,7 @@ function Slider({
         max={max}
         step={step}
         value={value}
+        style={{ "--progress": `${percent}%` } as React.CSSProperties}
         onChange={(event) => onChange(Number(event.target.value))}
       />
     </label>
@@ -438,6 +473,20 @@ function Slider({
 
 function Playground() {
   const { config, update, reset } = useToasterConfig();
+  const { toasts } = useSonner();
+  const burstTimers = useRef<number[]>([]);
+  const activeCount = toasts.length;
+  const isDefault = isDefaultToasterConfig(config);
+  const currentPosLabel =
+    POSITIONS.find((item) => item.value === config.position)?.label ?? config.position;
+
+  useEffect(
+    () => () => {
+      burstTimers.current.forEach((id) => window.clearTimeout(id));
+      burstTimers.current = [];
+    },
+    [],
+  );
 
   const firePlain = () => {
     toast("已保存到草稿箱", { description: "一条最普通的通知。" });
@@ -460,7 +509,9 @@ function Playground() {
     toast.warning("封面图超过 2 MB", { description: "建议压缩后再上传，页面会更快。" });
   };
   const fireInfo = () => {
-    toast.info("有新版本可用", { description: "Sonner 2.0.8 已发布，刷新即可更新。" });
+    toast.info("有新版本可用", {
+      description: `Sonner ${SONNER_VERSION} 已发布，刷新即可更新。`,
+    });
   };
   const fireLoading = () => {
     const id = toast.loading("正在上传封面…");
@@ -506,6 +557,17 @@ function Playground() {
       { duration: 6000 },
     );
   };
+  const fireBurst = () => {
+    const messages = [
+      () => toast.info("第 1/3 条：已建立连接", { description: "试试把鼠标悬停在堆叠上。" }),
+      () => toast.warning("第 2/3 条：检测到 2 处改动", { description: "按 Alt/⌥ + T 也可展开。" }),
+      () => toast.success("第 3/3 条：同步完成", { description: "可调整 visibleToasts 与 gap。" }),
+    ];
+    messages.forEach((run, index) => {
+      const timerId = window.setTimeout(run, index * 140);
+      burstTimers.current.push(timerId);
+    });
+  };
 
   const triggers: { label: string; icon: IconName; run: () => void; tone?: string }[] = [
     { label: "普通消息", icon: "info", run: firePlain },
@@ -519,19 +581,8 @@ function Playground() {
     { label: "自定义 JSX", icon: "code", run: fireCustom },
   ];
 
-  const jsxPreview = [
-    "<Toaster",
-    `  position="${config.position}"`,
-    `  theme="${config.theme === "site" ? "system" : config.theme}"`,
-    `  richColors={${config.richColors}}`,
-    `  expand={${config.expand}}`,
-    `  closeButton={${config.closeButton}}`,
-    `  duration={${config.duration}}`,
-    `  visibleToasts={${config.visibleToasts}}`,
-    `  gap={${config.gap}}`,
-    `  offset={${config.offset}}`,
-    "/>",
-  ].join("\n");
+  const jsxPreview = useMemo(() => formatToasterJsx(config), [config]);
+  const jsxTokens = useMemo(() => tokenize(jsxPreview, "tsx"), [jsxPreview]);
 
   return (
     <section className="section section--console" id="playground">
@@ -619,6 +670,12 @@ function Playground() {
                 checked={config.closeButton}
                 onChange={(value) => update({ closeButton: value })}
               />
+              <Toggle
+                label="反色"
+                hint="invert"
+                checked={config.invert}
+                onChange={(value) => update({ invert: value })}
+              />
             </div>
 
             <div className="console__group console__group--sliders">
@@ -660,7 +717,7 @@ function Playground() {
               />
             </div>
 
-            <button type="button" className="console__reset" onClick={reset}>
+            <button type="button" className="console__reset" onClick={reset} disabled={isDefault}>
               <Icon name="undo" size={14} />
               恢复默认参数
             </button>
@@ -673,10 +730,11 @@ function Playground() {
                 <i />
                 <i />
               </span>
-              <span className="console__url">localhost:3000</span>
+              <span className="console__url">sonner.ndjp.net</span>
+              <span className="console__stat">{currentPosLabel}</span>
               <span className="console__live">
                 <i aria-hidden="true" />
-                实时预览
+                活跃 {activeCount} 条
               </span>
             </div>
             <div className="console__canvas">
@@ -701,20 +759,42 @@ function Playground() {
                 ))}
                 <button
                   type="button"
+                  className="trigger-btn trigger-btn--accent"
+                  onClick={fireBurst}
+                >
+                  <Icon name="layers" size={16} />
+                  堆叠连发 ×3
+                </button>
+                <button
+                  type="button"
                   className="trigger-btn trigger-btn--ghost"
+                  disabled={activeCount === 0}
                   onClick={() => toast.dismiss()}
                 >
                   <Icon name="close" size={16} />
-                  清空全部
+                  清空全部{activeCount > 0 ? ` (${activeCount})` : ""}
                 </button>
               </div>
               <div className="console__livecode">
                 <div className="console__livecode-head">
-                  <span>当前配置</span>
-                  <small>随左侧控件实时生成</small>
+                  <div>
+                    <span>当前配置</span>
+                    <small>已省略与默认值相同的属性</small>
+                  </div>
+                  <CopyButton text={jsxPreview} className="codeblock__copy" />
                 </div>
                 <pre>
-                  <code>{jsxPreview}</code>
+                  <code>
+                    {jsxTokens.map((token, index) =>
+                      token.type ? (
+                        <span key={index} className={`tok-${token.type}`}>
+                          {token.text}
+                        </span>
+                      ) : (
+                        token.text
+                      ),
+                    )}
+                  </code>
                 </pre>
               </div>
               <div className="console__hint">
@@ -734,10 +814,67 @@ function Playground() {
   );
 }
 
+function runShowcaseSnippet(id: string) {
+  if (id === "basic") {
+    toast.success("文章已发布", {
+      description: "3 个文件已提交到 main 分支。",
+    });
+    return;
+  }
+  if (id === "promise") {
+    const task = new Promise<{ title: string }>((resolve) => {
+      window.setTimeout(() => resolve({ title: "在代码里写一封长信" }), 1800);
+    });
+    toast.promise(task, {
+      loading: "正在保存文章…",
+      success: (post) => `已发布《${post.title}》`,
+      error: (error) => `保存失败：${error.message}`,
+    });
+    return;
+  }
+  if (id === "styling") {
+    toast("已应用定制样式", {
+      description: "圆角 14px 与暖米色卡片。",
+      style: {
+        borderRadius: 14,
+        background: "#fffaf2",
+        borderColor: "rgba(23, 19, 15, 0.14)",
+        color: "#17130f",
+      },
+    });
+    return;
+  }
+  toast.success("画布已保存", {
+    description: "配置 id 与 toasterId 后可精准投递到指定 Toaster。",
+  });
+}
+
 function CodeShowcase() {
   const [activeId, setActiveId] = useState(SHOWCASE_SNIPPETS[0].id);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const active =
     SHOWCASE_SNIPPETS.find((snippet) => snippet.id === activeId) ?? SHOWCASE_SNIPPETS[0];
+
+  const handleTabKeyDown = (event: React.KeyboardEvent, index: number) => {
+    let nextIndex = index;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+      event.preventDefault();
+      nextIndex = (index + 1) % SHOWCASE_SNIPPETS.length;
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      nextIndex = (index - 1 + SHOWCASE_SNIPPETS.length) % SHOWCASE_SNIPPETS.length;
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      event.preventDefault();
+      nextIndex = SHOWCASE_SNIPPETS.length - 1;
+    } else {
+      return;
+    }
+    setActiveId(SHOWCASE_SNIPPETS[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  };
 
   return (
     <section className="section" id="code">
@@ -757,28 +894,57 @@ function CodeShowcase() {
 
         <div className="showcase" data-reveal>
           <div className="showcase__tabs" role="tablist" aria-label="代码示例">
-            {SHOWCASE_SNIPPETS.map((snippet, index) => (
-              <button
-                key={snippet.id}
-                type="button"
-                role="tab"
-                aria-selected={snippet.id === activeId}
-                className={`showcase__tab${snippet.id === activeId ? " is-active" : ""}`}
-                onClick={() => setActiveId(snippet.id)}
-              >
-                <span className="showcase__tab-no">0{index + 1}</span>
-                <span className="showcase__tab-text">
-                  <strong>{snippet.label}</strong>
-                  <small>{snippet.title}</small>
-                </span>
-                <Icon name="chevron-right" size={16} />
-              </button>
-            ))}
+            {SHOWCASE_SNIPPETS.map((snippet, index) => {
+              const selected = snippet.id === activeId;
+              return (
+                <button
+                  key={snippet.id}
+                  id={`showcase-tab-${snippet.id}`}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`showcase-panel-${snippet.id}`}
+                  tabIndex={selected ? 0 : -1}
+                  className={`showcase__tab${selected ? " is-active" : ""}`}
+                  onClick={() => setActiveId(snippet.id)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                >
+                  <span className="showcase__tab-no">0{index + 1}</span>
+                  <span className="showcase__tab-text">
+                    <strong>{snippet.label}</strong>
+                    <small>{snippet.title}</small>
+                  </span>
+                  <Icon name="chevron-right" size={16} />
+                </button>
+              );
+            })}
           </div>
 
-          <div className="showcase__panel">
+          <div
+            id={`showcase-panel-${active.id}`}
+            role="tabpanel"
+            aria-labelledby={`showcase-tab-${active.id}`}
+            className="showcase__panel"
+          >
             <p className="showcase__desc">{active.description}</p>
-            <CodeBlock code={active.code} lang={active.lang} filename={active.filename} />
+            <CodeBlock
+              code={active.code}
+              lang={active.lang}
+              filename={active.filename}
+              action={
+                <button
+                  type="button"
+                  className="codeblock__run"
+                  onClick={() => runShowcaseSnippet(active.id)}
+                >
+                  <Icon name="play" size={12} />
+                  运行示例
+                </button>
+              }
+            />
           </div>
         </div>
       </div>
@@ -798,7 +964,7 @@ function DocsTeaser() {
             到完全掌控。
           </h2>
           <p className="section-lede">
-            五篇文档覆盖安装、API、样式与进阶用法，全部对照 Sonner 2.0.8
+            五篇文档覆盖安装、API、样式与进阶用法，全部对照 Sonner {SONNER_VERSION}
             源码与官方文档整理，示例可直接复制。
           </p>
         </div>
@@ -825,7 +991,7 @@ function Closing() {
       <div className="wrap closing__inner" data-reveal>
         <p className="eyebrow">开始使用</p>
         <h2>
-          下一篇通知，
+          下一条通知，
           <br />
           交给 Sonner。
         </h2>
@@ -846,13 +1012,7 @@ function Closing() {
             GitHub 仓库
           </a>
         </div>
-        <div className="install-pill install-pill--center">
-          <span className="install-pill__prompt" aria-hidden="true">
-            $
-          </span>
-          <code>pnpm add sonner</code>
-          <CopyButton text="pnpm add sonner" />
-        </div>
+        <InstallBar variant="pill" centered />
       </div>
     </section>
   );
@@ -870,6 +1030,7 @@ export default function Home({ onSection }: HomeProps) {
     }
     if (seen) return;
     const timer = window.setTimeout(() => {
+      if (toast.getHistory().length > 0) return;
       toast("欢迎来到 Sonner", {
         description: "这是一条真实的 Toast，点点看，或者去调参台改改它。",
         icon: <Icon name="spark" size={17} />,

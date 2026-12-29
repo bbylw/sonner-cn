@@ -1,5 +1,6 @@
+import { toast } from "sonner";
 import { CodeBlock } from "../../components/CodeBlock";
-import { Callout, PropTable, type PropRow } from "../../components/DocBits";
+import { Callout, DocHeading, LiveDemo, PropTable, type PropRow } from "../../components/DocBits";
 
 const BASIC_CODE = `import { toast } from "sonner";
 
@@ -62,7 +63,7 @@ const CUSTOM_CODE = `toast.custom((id) => (
 const TOAST_PROPS: PropRow[] = [
   {
     name: "description",
-    type: "ReactNode",
+    type: "ReactNode | (() => ReactNode)",
     defaultValue: "—",
     desc: "标题下方的补充说明，可以是字符串、JSX 或返回 JSX 的函数。",
   },
@@ -74,7 +75,7 @@ const TOAST_PROPS: PropRow[] = [
   },
   {
     name: "action",
-    type: "ReactNode | { label, onClick }",
+    type: "ReactNode | { label, onClick, actionButtonStyle? }",
     defaultValue: "—",
     desc: "主操作按钮。点击后通知关闭并执行回调；在 onClick 里调用 event.preventDefault() 可以保持通知不关闭。",
   },
@@ -110,21 +111,21 @@ const TOAST_PROPS: PropRow[] = [
   },
   {
     name: "position",
-    type: "string",
-    defaultValue: "bottom-right",
-    desc: "仅这条通知使用的停靠位置，覆盖 Toaster 的 position。",
+    type: "Position",
+    defaultValue: "跟随 Toaster",
+    desc: "仅这条通知使用的停靠位置，覆盖 Toaster 的 position（默认为 bottom-right）。",
   },
   {
     name: "richColors",
     type: "boolean",
-    defaultValue: "false",
-    desc: "让这一条通知使用语义配色（成功绿、错误红等）。",
+    defaultValue: "跟随 Toaster",
+    desc: "让这一条通知使用语义配色（成功绿、错误红等），未传时继承 Toaster。",
   },
   {
     name: "closeButton",
     type: "boolean",
-    defaultValue: "false",
-    desc: "为这一条通知显示关闭按钮。",
+    defaultValue: "跟随 Toaster",
+    desc: "为这一条通知显示关闭按钮，未传时继承 Toaster。",
   },
   {
     name: "dismissible",
@@ -135,7 +136,7 @@ const TOAST_PROPS: PropRow[] = [
   {
     name: "invert",
     type: "boolean",
-    defaultValue: "false",
+    defaultValue: "跟随 Toaster",
     desc: "反转配色，在浅色站点里得到深色通知，反之亦然。",
   },
   {
@@ -154,7 +155,7 @@ const TOAST_PROPS: PropRow[] = [
     name: "classNames",
     type: "ToastClassnames",
     defaultValue: "—",
-    desc: "按内部元素分别指定类名：toast、title、description、icon、actionButton、cancelButton、closeButton 等。",
+    desc: "按内部元素分别指定类名：toast、title、description、content、icon、loader、actionButton、cancelButton、closeButton 等。",
   },
   {
     name: "descriptionClassName",
@@ -182,13 +183,13 @@ const TOAST_PROPS: PropRow[] = [
   },
   {
     name: "onDismiss",
-    type: "(toast) => void",
+    type: "(toast: ToastT) => void",
     defaultValue: "—",
     desc: "用户点击关闭按钮、滑动关闭或调用 toast.dismiss() 时触发。",
   },
   {
     name: "onAutoClose",
-    type: "(toast) => void",
+    type: "(toast: ToastT) => void",
     defaultValue: "—",
     desc: "通知到达 duration 自动消失时触发。",
   },
@@ -203,24 +204,59 @@ export default function ToastDoc() {
         组件之外。每次调用都会返回这条通知的 <code>id</code>，之后可以用它更新或关闭通知。
       </p>
 
-      <h2 id="render">渲染一条通知</h2>
+      <DocHeading id="render" slug="toast">
+        渲染一条通知
+      </DocHeading>
       <p>
         只传字符串时，它会成为通知的标题；传入第二个参数可以添加描述并覆盖{" "}
         <code>&lt;Toaster /&gt;</code> 上的同名配置。
       </p>
       <CodeBlock code={BASIC_CODE} lang="tsx" filename="toast-basic.ts" />
+      <LiveDemo
+        actions={[
+          {
+            label: "普通通知",
+            onClick: () => toast("已保存到草稿箱"),
+          },
+          {
+            label: "带描述",
+            tone: "primary",
+            onClick: () =>
+              toast("文章已发布", {
+                description: "3 个文件已提交到 main 分支。",
+              }),
+          },
+        ]}
+      />
 
-      <h2 id="types">语义类型</h2>
+      <DocHeading id="types" slug="toast">
+        语义类型
+      </DocHeading>
       <p>
         <code>toast</code> 上挂着一组快捷方法，它们会为通知加上对应的图标与语义：
       </p>
       <CodeBlock code={TYPES_CODE} lang="tsx" filename="toast-types.ts" />
+      <LiveDemo
+        actions={[
+          { label: "success", tone: "ok", onClick: () => toast.success("文章已发布") },
+          { label: "error", tone: "bad", onClick: () => toast.error("发布失败") },
+          { label: "warning", tone: "warn", onClick: () => toast.warning("封面图超过 2 MB") },
+          { label: "info", tone: "info", onClick: () => toast.info("有新版本可用") },
+          {
+            label: "loading",
+            onClick: () => {
+              const id = toast.loading("正在上传封面…");
+              window.setTimeout(() => toast.success("封面上传完成", { id }), 1600);
+            },
+          },
+        ]}
+      />
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>方法</th>
-              <th>说明</th>
+              <th scope="col">方法</th>
+              <th scope="col">说明</th>
             </tr>
           </thead>
           <tbody>
@@ -284,7 +320,9 @@ export default function ToastDoc() {
         </table>
       </div>
 
-      <h2 id="action">操作与取消</h2>
+      <DocHeading id="action" slug="toast">
+        操作与取消
+      </DocHeading>
       <p>
         传入 <code>action</code> 会渲染一个主按钮，<code>cancel</code>{" "}
         渲染次要按钮。点击后通知会关闭并执行 <code>onClick</code>
@@ -292,15 +330,83 @@ export default function ToastDoc() {
         <code>event.preventDefault()</code>。
       </p>
       <CodeBlock code={ACTION_CODE} lang="tsx" filename="toast-action.tsx" />
+      <LiveDemo
+        actions={[
+          {
+            label: "操作 + 取消",
+            onClick: () =>
+              toast("已删除「草稿 03」", {
+                description: "删除操作可以撤销。",
+                action: {
+                  label: "撤销",
+                  onClick: () => toast.success("已恢复「草稿 03」"),
+                },
+                cancel: {
+                  label: "不用了",
+                  onClick: () => {},
+                },
+              }),
+          },
+          {
+            label: "preventDefault 保持打开",
+            tone: "info",
+            onClick: () =>
+              toast("点击按钮不会自动关闭", {
+                description: "在 onClick 里调用 event.preventDefault() 即可。",
+                action: {
+                  label: "校验一下",
+                  onClick: (event) => {
+                    event.preventDefault();
+                    toast.info("通知仍然保持打开");
+                  },
+                },
+              }),
+          },
+        ]}
+      />
       <p>也可以直接传 JSX，完全接管按钮的样式与行为：</p>
       <CodeBlock code={ACTION_JSX_CODE} lang="tsx" filename="toast-action-jsx.tsx" />
 
-      <h2 id="promise">Promise 通知</h2>
+      <DocHeading id="promise" slug="toast">
+        Promise 通知
+      </DocHeading>
       <p>
         <code>toast.promise()</code> 会先展示加载态，Promise
         落定后自动切换成成功或失败。成功、失败与描述都可以写成函数，拿到 Promise 的结果或错误。
       </p>
       <CodeBlock code={PROMISE_CODE} lang="tsx" filename="toast-promise.ts" />
+      <LiveDemo
+        actions={[
+          {
+            label: "模拟成功",
+            tone: "ok",
+            onClick: () => {
+              const task = new Promise<{ title: string }>((resolve) =>
+                window.setTimeout(() => resolve({ title: "长信" }), 1500),
+              );
+              toast.promise(task, {
+                loading: "正在保存文章…",
+                success: (post) => `已发布《${post.title}》`,
+                error: "保存失败",
+              });
+            },
+          },
+          {
+            label: "模拟失败",
+            tone: "bad",
+            onClick: () => {
+              const task = new Promise<void>((_, reject) =>
+                window.setTimeout(() => reject(new Error("网络超时")), 1500),
+              );
+              toast.promise(task, {
+                loading: "正在保存文章…",
+                success: "已发布",
+                error: (err: Error) => `保存失败：${err.message}`,
+              });
+            },
+          },
+        ]}
+      />
       <p>
         需要更完整的通知内容时，让 <code>success</code> / <code>error</code> 返回一个包含{" "}
         <code>message</code> 与其它通知选项的对象：
@@ -312,18 +418,50 @@ export default function ToastDoc() {
         的结果。
       </Callout>
 
-      <h2 id="custom">自定义与 Headless</h2>
+      <DocHeading id="custom" slug="toast">
+        自定义与 Headless
+      </DocHeading>
       <p>
         <code>toast.custom()</code> 接收一个返回 JSX 的函数，参数是这条通知的
         id。它不会套用默认外观，但保留堆叠、滑动、自动关闭等全部行为，适合配合 Tailwind
         或自己的设计系统使用。
       </p>
       <CodeBlock code={CUSTOM_CODE} lang="tsx" filename="toast-custom.tsx" />
+      <LiveDemo
+        actions={[
+          {
+            label: "触发自定义 JSX",
+            tone: "primary",
+            onClick: () =>
+              toast.custom(
+                (id) => (
+                  <div className="demo-custom">
+                    <span className="demo-custom__spark">✦</span>
+                    <div className="demo-custom__text">
+                      <strong>自定义 Toast</strong>
+                      <small>完全由你的 JSX 控制，Sonner 只负责生命周期。</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="demo-custom__btn"
+                      onClick={() => toast.dismiss(id)}
+                    >
+                      收起
+                    </button>
+                  </div>
+                ),
+                { duration: 6000 },
+              ),
+          },
+        ]}
+      />
       <p>
         更多样式定制方式见 <a href="#/docs/styling">样式与主题</a>。
       </p>
 
-      <h2 id="api">选项参考</h2>
+      <DocHeading id="api" slug="toast">
+        选项参考
+      </DocHeading>
       <p>
         以下选项都可以作为 <code>toast()</code>、<code>toast.success()</code>{" "}
         等方法的第二个参数传入：

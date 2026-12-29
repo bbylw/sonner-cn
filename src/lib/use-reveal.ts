@@ -9,10 +9,27 @@ export function useReveal(deps: unknown[] = []) {
     const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     if (elements.length === 0) return;
 
-    if (!("IntersectionObserver" in window)) {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      "matchMedia" in window &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced || !("IntersectionObserver" in window)) {
       elements.forEach((element) => element.classList.add("is-in"));
       return;
     }
+
+    const pending: HTMLElement[] = [];
+    const fold = window.innerHeight * 0.96;
+    elements.forEach((element) => {
+      if (element.getBoundingClientRect().top < fold) {
+        element.classList.add("is-in");
+      } else {
+        pending.push(element);
+      }
+    });
+
+    if (pending.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -23,10 +40,10 @@ export function useReveal(deps: unknown[] = []) {
           }
         });
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px -4% 0px", threshold: 0.01 },
     );
 
-    elements.forEach((element) => observer.observe(element));
+    pending.forEach((element) => observer.observe(element));
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

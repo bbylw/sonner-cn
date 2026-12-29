@@ -1,5 +1,7 @@
+import { toast } from "sonner";
 import { CodeBlock } from "../../components/CodeBlock";
-import { Callout } from "../../components/DocBits";
+import { Callout, DocHeading, LiveDemo } from "../../components/DocBits";
+import { Icon } from "../../components/Icons";
 
 const HEADLESS_CODE = `import { Toaster, toast } from "sonner";
 
@@ -127,25 +129,76 @@ export default function StylingDoc() {
         去掉默认样式保留结构；或者用 <code>toast.custom()</code> 完全 headless，渲染你自己的 JSX。
       </p>
 
-      <h2 id="headless">Headless（推荐）</h2>
+      <DocHeading id="headless" slug="styling">
+        Headless（推荐）
+      </DocHeading>
       <p>
         如果你有成熟的设计系统，推荐直接用 <code>toast.custom()</code>。Sonner
         只负责定位、堆叠、滑动与生命周期，外观完全由你的 JSX 决定，不需要和默认样式打架。
       </p>
       <CodeBlock code={HEADLESS_CODE} lang="tsx" filename="CustomToast.tsx" />
+      <LiveDemo
+        actions={[
+          {
+            label: "预览 Headless Toast",
+            tone: "primary",
+            onClick: () =>
+              toast.custom(
+                (id) => (
+                  <div className="demo-custom">
+                    <span className="demo-custom__spark">✦</span>
+                    <div className="demo-custom__text">
+                      <strong>已同步到 GitHub</strong>
+                      <small>3 个文件已提交到 main 分支。</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="demo-custom__btn"
+                      onClick={() => toast.dismiss(id)}
+                    >
+                      关闭
+                    </button>
+                  </div>
+                ),
+                { duration: 6000 },
+              ),
+          },
+        ]}
+      />
       <Callout tone="tip" title="把 toast() 再封装一层">
         实际项目里，可以把 <code>toast.custom()</code> 封装成自己的 <code>notify()</code>{" "}
         函数，统一处理图标、文案与按钮，调用处会更干净。
       </Callout>
 
-      <h2 id="global-style">全局样式</h2>
+      <DocHeading id="global-style" slug="styling">
+        全局样式
+      </DocHeading>
       <p>
         如果只想改背景色、圆角这类小地方，通过 <code>toastOptions.style</code>{" "}
         给所有通知统一加内联样式；同样的 <code>style</code> 也可以传给单条 <code>toast()</code>。
       </p>
       <CodeBlock code={GLOBAL_STYLE_CODE} lang="tsx" filename="toast-style.tsx" />
+      <LiveDemo
+        actions={[
+          {
+            label: "预览内联 style",
+            onClick: () =>
+              toast("暖纸风格的通知", {
+                description: "通过 style 对象直接覆盖背景、边框与圆角。",
+                style: {
+                  background: "#fffaf2",
+                  borderColor: "rgba(23, 19, 15, 0.16)",
+                  borderRadius: 14,
+                  color: "#17130f",
+                },
+              }),
+          },
+        ]}
+      />
 
-      <h2 id="classnames">用 classNames 微调内部元素</h2>
+      <DocHeading id="classnames" slug="styling">
+        用 classNames 微调内部元素
+      </DocHeading>
       <p>
         <code>classNames</code>{" "}
         可以分别作用到通知内部的各个元素。由于默认样式已经注入，覆盖时通常需要{" "}
@@ -157,8 +210,8 @@ export default function StylingDoc() {
         <table>
           <thead>
             <tr>
-              <th>键名</th>
-              <th>对应元素</th>
+              <th scope="col">键名</th>
+              <th scope="col">对应元素</th>
             </tr>
           </thead>
           <tbody>
@@ -215,22 +268,63 @@ export default function StylingDoc() {
         </table>
       </div>
 
-      <h2 id="unstyled">Unstyled 模式</h2>
+      <DocHeading id="unstyled" slug="styling">
+        Unstyled 模式
+      </DocHeading>
       <p>
         给单条通知或 Toaster 的 <code>toastOptions</code> 传 <code>unstyled: true</code>
         ，会移除所有视觉样式，只保留结构与动画，这时用 <code>classNames</code> 就不需要{" "}
         <code>!important</code> 了。
       </p>
       <CodeBlock code={UNSTYLED_CODE} lang="tsx" filename="toast-unstyled.ts" />
+      <LiveDemo
+        actions={[
+          {
+            label: "预览 unstyled 通知",
+            onClick: () =>
+              toast("Unstyled 通知", {
+                unstyled: true,
+                description: "移除了默认外观，仅保留结构、定位与动画。",
+                classNames: {
+                  toast: "demo-unstyled",
+                  title: "demo-unstyled__title",
+                  description: "demo-unstyled__desc",
+                },
+              }),
+          },
+        ]}
+      />
 
-      <h2 id="icons">替换或隐藏图标</h2>
+      <DocHeading id="icons" slug="styling">
+        替换或隐藏图标
+      </DocHeading>
       <p>
         通过 <code>icons</code> 属性替换默认图标，或者给单条通知传 <code>icon</code>；传{" "}
         <code>null</code> 可以彻底隐藏图标。
       </p>
       <CodeBlock code={ICONS_CODE} lang="tsx" filename="toast-icons.tsx" />
+      <LiveDemo
+        actions={[
+          {
+            label: "自定义图标",
+            onClick: () =>
+              toast("已收藏文章", {
+                icon: <Icon name="spark" size={16} />,
+              }),
+          },
+          {
+            label: "隐藏图标 (null)",
+            onClick: () =>
+              toast.success("无图标的成功提示", {
+                icon: null,
+              }),
+          },
+        ]}
+      />
 
-      <h2 id="css-vars">CSS 变量与 data 属性</h2>
+      <DocHeading id="css-vars" slug="styling">
+        CSS 变量与 data 属性
+      </DocHeading>
       <p>
         Sonner 的外观由一组 CSS 变量驱动，按主题挂在 <code>[data-sonner-toaster]</code>{" "}
         上。直接在自己的样式表里覆盖这些变量，是最干净的深度定制方式。
@@ -240,9 +334,9 @@ export default function StylingDoc() {
         <table>
           <thead>
             <tr>
-              <th>变量</th>
-              <th>默认值（浅色）</th>
-              <th>说明</th>
+              <th scope="col">变量</th>
+              <th scope="col">默认值（浅色）</th>
+              <th scope="col">说明</th>
             </tr>
           </thead>
           <tbody>
@@ -314,8 +408,8 @@ export default function StylingDoc() {
         <table>
           <thead>
             <tr>
-              <th>属性</th>
-              <th>含义</th>
+              <th scope="col">属性</th>
+              <th scope="col">含义</th>
             </tr>
           </thead>
           <tbody>
@@ -354,21 +448,23 @@ export default function StylingDoc() {
             </tr>
             <tr>
               <td>
-                <code>data-expanded</code> / <code>data-front</code>
+                <code>data-expanded</code> / <code>data-front</code> / <code>data-index</code>
               </td>
-              <td>是否展开，以及是否处于堆叠最前方</td>
+              <td>是否展开、是否处于堆叠最前方以及堆叠索引</td>
             </tr>
             <tr>
               <td>
-                <code>data-swiping</code> / <code>data-removed</code> / <code>data-swipe-out</code>
+                <code>data-swiping</code> / <code>data-swiped</code> / <code>data-removed</code> /{" "}
+                <code>data-swipe-out</code>
               </td>
-              <td>滑动中、已移除、滑出方向等手势状态</td>
+              <td>滑动中、已滑动、已移除、滑出状态等手势属性</td>
             </tr>
             <tr>
               <td>
-                <code>data-rich-colors</code> / <code>data-invert</code> / <code>data-promise</code>
+                <code>data-rich-colors</code> / <code>data-invert</code> / <code>data-promise</code>{" "}
+                / <code>data-dismissible</code>
               </td>
-              <td>语义色、反色与 Promise 通知标记</td>
+              <td>语义色、反色、Promise 与可关闭状态标记</td>
             </tr>
           </tbody>
         </table>
